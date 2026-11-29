@@ -1,12 +1,14 @@
 # django-practise
 
-Django practice repo with three separate Django projects, each with its own `manage.py` and `db.sqlite3`:
+Django practice repo with separate Django projects, each with its own `manage.py` and `db.sqlite3`:
 
 | Folder | What it is |
 |--------|------------|
 | `blog/` | Main project: a blog with posts, tags, search, pagination, comments and user accounts (apps `posts`, `accounts`) |
 | `Todos/` | Todo app (`todo`): list, add, update, delete, detail, about and redirect views |
 | `relationships/` | Model relationships (`relations`: Husband/Wife one-to-one) and file uploads (`fileuploads`: `UserData` with an image) |
+| `school/` | School project: `teachers` (Teacher model + form), `students` (Students model, custom middleware) and `sessiontut` (session tutorial) apps, routed at `/teacher/`, `/student/`, `/session/` |
+| `DRF/` | Django REST Framework project `peoplehub`: `api` (Person CRUD API) and `user_auth` (token auth) |
 
 The rest of this README covers the `blog/` project unless stated otherwise.
 
@@ -15,6 +17,8 @@ django-practise/
 ├── django_env/          # virtual environment (do not commit)
 ├── Todos/               # todo practice project (manage.py, todo app)
 ├── relationships/       # relationships + file upload practice project
+├── school/              # teachers, students, sessiontut apps
+├── DRF/                 # REST API project (api, user_auth apps)
 ├── blog/
 │   ├── manage.py        # run all Django commands from this folder
 │   ├── requirement.txt  # Django, Pillow, ...
@@ -56,7 +60,31 @@ django-practise/
 - `Tag`: `name`
 - `Comment`: `comment`, `post`, `user`
 
-> **Important:** run `python manage.py ...` from the project folder that holds `manage.py` (`blog/`, `Todos/` or `relationships/`), not from the repo root or the inner settings package (e.g. `blog/blog/`). All three projects share the one `django_env` venv.
+> **Important:** run `python manage.py ...` from the project folder that holds `manage.py` (`blog/`, `Todos/`, `relationships/`, `school/` or `DRF/`), not from the repo root or the inner settings package (e.g. `blog/blog/`). All projects share the one `django_env` venv.
+
+---
+
+## DRF project (`DRF/`)
+
+REST API built with Django REST Framework (needs `djangorestframework`; token auth uses `rest_framework.authtoken`). Run it with `cd DRF` then `python manage.py runserver`.
+
+Global settings: `TokenAuthentication`, `IsAuthenticated` by default, and page-number pagination (`PAGE_SIZE = 2`). Send the header `Authorization: Token <key>` on protected requests.
+
+**Model:** `Person` (`name`, `age`, `city`).
+
+| URL | Methods | Purpose |
+|-----|---------|---------|
+| `/multipleobj/` | GET, POST | List (paginated) and create people |
+| `/singleobj/<id>/` | GET, PUT, PATCH, DELETE | Retrieve, update or delete one person |
+| `/auth/register/` | POST | Create a user |
+| `/auth/login/` | POST | Get a token (`username`, `password`) |
+| `/auth/logout/` | POST | Delete the current token (needs auth) |
+| `/admin/` | | Admin site |
+
+```bash
+curl -X POST http://127.0.0.1:8000/auth/login/ -d "username=me&password=secret"
+curl http://127.0.0.1:8000/multipleobj/ -H "Authorization: Token <key>"
+```
 
 ---
 
